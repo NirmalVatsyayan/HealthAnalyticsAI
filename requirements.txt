@@ -1,0 +1,17 @@
+# Exact versions, so every install behaves the same.
+
+# Agent
+langgraph==1.2.25
+langchain==1.5.2
+
+# LLM providers: only the one named in LLM_MODEL is used
+langchain-openai==1.8.7
+langchain-anthropic==1.9.0
+
+# Database
+neo4j==6.4.1
+
+# API
+fastapi==0.165.2
+uvicorn==0.55.0
+python-dotenv==1.2.4

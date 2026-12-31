@@ -1,0 +1,45 @@
+<!doctype html>
+<!-- The graph explorer: filtered users drawn as a graph. explore.js builds the page. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Graph explorer · HealthAnalyticsAI</title>
+    <link rel="icon" href="data:," />
+    <!-- The fonts of habuild.in: Inter, and Hind for Devanagari and other Indian scripts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- The bar across the top: the app's name, and the mode. The sidebar below belongs to the mode. -->
+    <header class="app-bar">
+      <span class="app-name">HealthAnalyticsAI</span>
+      <nav class="modes" aria-label="Mode">
+        <a href="index.html">Chat</a>
+        <a href="analytics.html">Dashboards</a>
+        <a href="notifications.html">Notifications</a>
+        <a href="explore.html">Graph explorer</a>
+      </nav>
+    </header>
+    <div class="app">
+      <div class="content scrolls">
+        <main class="wide">
+          <div id="explore"></div>
+        </main>
+      </div>
+    </div>
+
+    <!-- vis-network draws the graph. integrity makes the browser refuse the file if its content ever changes. -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/vis-network@9.1.9/standalone/umd/vis-network.min.js"
+      integrity="sha384-yxKDWWf0wwdUj/gPeuL11czrnKFQROnLgY8ll7En9NYoXibgg3C6NK/UDHNtUgWJ"
+      crossorigin="anonymous"
+    ></script>
+    <script src="common.js"></script>
+    <script src="filters.js"></script>
+    <script src="graph.js"></script>
+    <script src="explore.js"></script>
+  </body>
+</html>

@@ -1,0 +1,74 @@
+<!doctype html>
+<!-- The chat page. chat.js fills in the messages, style.css makes it look nice. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>HealthAnalyticsAI</title>
+    <link rel="icon" href="data:," />
+    <!-- The fonts of habuild.in: Inter, and Hind for Devanagari and other Indian scripts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- The bar across the top: the app's name, and the mode. The sidebar below belongs to the mode. -->
+    <header class="app-bar">
+      <span class="app-name">HealthAnalyticsAI</span>
+      <nav class="modes" aria-label="Mode">
+        <a href="index.html">Chat</a>
+        <a href="analytics.html">Dashboards</a>
+        <a href="notifications.html">Notifications</a>
+        <a href="explore.html">Graph explorer</a>
+      </nav>
+    </header>
+    <div class="app">
+      <aside>
+        <div class="side-head">
+          <h2>Conversations</h2>
+          <button id="new-chat" class="icon-button" title="New chat" aria-label="New chat">+</button>
+        </div>
+        <nav id="conversations" class="side-list" aria-label="Conversations"></nav>
+
+        <a href="schema" target="_blank">View the graph schema</a>
+      </aside>
+
+      <div class="content">
+        <!-- A bar across the top: the sample questions open from its right corner. -->
+        <header class="topbar">
+          <button type="button" id="samples-button" class="secondary" aria-expanded="false" aria-controls="samples">Sample questions</button>
+          <div id="samples" hidden>
+            <p>Click a question to ask it:</p>
+          </div>
+        </header>
+
+        <main>
+          <div id="messages" aria-live="polite"></div>
+
+          <!-- The names picked with "@", shown as chips above the message box -->
+          <div id="mention-chips" class="mention-chips"></div>
+          <form id="form">
+            <div class="input-box">
+              <input id="input" placeholder="Ask a question. Type @ to pick a health issue, city, user…" aria-label="Message" autocomplete="off" autofocus />
+              <!-- The list that opens after "@" -->
+              <div id="suggestions" class="suggestions" role="listbox" hidden></div>
+            </div>
+            <button id="send">Send</button>
+          </form>
+
+        </main>
+      </div>
+    </div>
+
+    <!-- vis-network draws the graph pictures. integrity makes the browser refuse the file if its content ever changes. -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/vis-network@9.1.9/standalone/umd/vis-network.min.js"
+      integrity="sha384-yxKDWWf0wwdUj/gPeuL11czrnKFQROnLgY8ll7En9NYoXibgg3C6NK/UDHNtUgWJ"
+      crossorigin="anonymous"
+    ></script>
+    <script src="common.js"></script>
+    <script src="graph.js"></script>
+    <script src="chat.js"></script>
+  </body>
+</html>

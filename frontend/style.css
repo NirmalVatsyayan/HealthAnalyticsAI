@@ -1,0 +1,1447 @@
+/* Layout: a sidebar on the left, the page on the right.
+   Colours and fonts follow the design of habuild.in, and are defined once, here. */
+:root {
+  --navy: #003e50; /* headings and the sidebar's text */
+  --navy-soft: #1c4a58; /* links in the sidebar */
+  --primary: #1575cc; /* links, open sections, outlines */
+  --teal: #00af89;
+  --gradient: linear-gradient(90deg, #007ac8 0%, #00af89 100%); /* main buttons */
+  --primary-light: #e6f7f2; /* mint: chosen filters, the user's chat bubbles */
+  --mint: #ecf9f4;
+  --peach: #fff2ec;
+  --background: #f7fbfa;
+  --white: #ffffff;
+  --text: #1e2124;
+  --muted: #4c545c;
+  --border: #d1d5d8;
+  --red: #c0392b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* The page: the bar across the top, then the sidebar and the content side by side (.app) */
+body {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font: 16px/1.5 Inter, Hind, system-ui, sans-serif; /* Hind covers Devanagari and other Indian scripts */
+}
+
+a {
+  color: inherit;
+}
+
+/* Buttons are pills, the main ones with the blue-to-green gradient */
+button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 999px;
+  background: var(--gradient);
+  color: var(--white);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:hover:enabled {
+  filter: brightness(1.06);
+}
+
+h1,
+h2,
+h3 {
+  color: var(--navy);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+button.secondary {
+  border: 1px solid var(--border);
+  background: var(--white);
+  color: var(--navy);
+}
+
+button.secondary:hover:enabled {
+  border-color: var(--primary);
+  color: var(--primary);
+  filter: none;
+}
+
+/* --- The bar across the top: the app's name and the mode -------------------------------- */
+.app-bar {
+  display: flex;
+  flex: none;
+  gap: 28px;
+  align-items: center;
+  padding: 10px 24px;
+  border-bottom: 1px solid #dcefe8;
+  background: var(--white);
+}
+
+.app-name {
+  color: var(--navy);
+  font-size: 18px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* The mode switch: four pills in a mint track, the chosen one white */
+.modes {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--mint);
+}
+
+.modes a {
+  padding: 7px 18px;
+  border-radius: 999px;
+  color: var(--navy-soft);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.modes a:hover {
+  color: var(--navy);
+}
+
+.modes a[aria-current="page"] {
+  background: var(--white);
+  color: var(--primary);
+  font-weight: 600;
+  box-shadow: 0 1px 4px rgb(0 62 80 / 14%);
+}
+
+.app {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+/* Sidebar: the mode's own list. The list scrolls, the rest stays in place. */
+aside {
+  display: flex;
+  flex: 0 0 260px;
+  flex-direction: column;
+  min-width: 0; /* stay 260px wide, even when a title is long */
+  padding: 20px 16px;
+  border-right: 1px solid #dcefe8;
+  background: linear-gradient(180deg, var(--mint) 0%, var(--white) 100%);
+  color: var(--navy-soft);
+  font-size: 14px;
+}
+
+h2 {
+  margin: 24px 0 8px;
+  font-size: 14px;
+}
+
+/* The top of the sidebar: its title, with a small + to add one */
+.side-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.side-head h2 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.conversation {
+  display: flex;
+  align-items: center;
+  border-radius: 8px;
+}
+
+.conversation:hover {
+  background: rgb(0 62 80 / 6%);
+}
+
+.conversation.current {
+  background: var(--white);
+  box-shadow: 0 1px 4px rgb(0 62 80 / 12%);
+}
+
+/* The buttons in the sidebar list look like text, not like pills */
+.conversation button {
+  border-radius: 8px;
+  background: none;
+  color: var(--navy-soft);
+  font-weight: 400;
+}
+
+.conversation.current .open {
+  color: var(--navy);
+  font-weight: 600;
+}
+
+/* The title is cut off with "…" when it is too long. */
+.conversation .open {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  overflow: hidden;
+  border: none;
+  background: none;
+  font-size: 14px;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The delete button shows on the hovered and the open conversation. */
+.conversation .delete {
+  padding: 4px 10px;
+  border: none;
+  background: none;
+  font-size: 18px;
+  line-height: 1;
+  opacity: 0;
+}
+
+.conversation:hover .delete,
+.conversation.current .delete,
+.conversation .delete:focus-visible {
+  opacity: 0.8;
+}
+
+aside > a {
+  margin-top: 16px;
+}
+
+/* Chat. min-width: 0 lets wide tables scroll instead of stretching the page. */
+/* Everything right of the sidebar: the top bar, and the chat below it */
+.content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+#messages {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  padding: 28px 0;
+  overflow-y: auto;
+}
+
+/* pre-line keeps the line breaks in the answer */
+.bubble {
+  max-width: 85%;
+  padding: 12px 16px;
+  border-radius: 12px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  scroll-margin-bottom: 28px;
+}
+
+.bubble.user {
+  align-self: flex-end;
+  background: var(--primary-light);
+}
+
+.bubble.assistant {
+  align-self: flex-start;
+  border: 1px solid var(--border);
+  background: var(--white);
+}
+
+.error {
+  color: var(--red);
+}
+
+form {
+  display: flex;
+  gap: 10px;
+}
+
+/* --- "@" in the chat box: the list of names, and the chips of the picked ones ------------ */
+.input-box {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+.suggestions {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 0;
+  z-index: 30;
+  display: grid;
+  gap: 2px;
+  width: min(460px, 100%);
+  max-height: 340px;
+  padding: 6px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--white);
+  box-shadow: 0 8px 24px rgb(0 62 80 / 14%);
+}
+
+.suggestions[hidden] {
+  display: none;
+}
+
+.suggestions p {
+  margin: 6px 10px;
+}
+
+.suggestion {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.suggestion.active,
+.suggestion:hover {
+  background: var(--primary-light);
+}
+
+.suggestion .kind {
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.mention-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.mention-chips:empty {
+  display: none;
+}
+
+.mention-chip {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  padding: 3px 4px 3px 12px;
+  border: 1px solid var(--teal);
+  border-radius: 999px;
+  background: var(--primary-light);
+  color: var(--navy);
+  font-size: 13px;
+}
+
+button.chip-remove {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+button.chip-remove:hover {
+  color: var(--red);
+  filter: none;
+}
+
+#form {
+  margin-bottom: 24px;
+}
+
+/* Top bar with the Sample questions button; the list opens below it, on the right */
+.topbar {
+  position: relative;
+  display: flex;
+  justify-content: flex-end;
+  padding: 16px 24px 0;
+}
+
+#samples {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 24px;
+  z-index: 10;
+  display: grid;
+  gap: 6px;
+  width: min(460px, calc(100% - 48px));
+  max-height: 60vh;
+  padding: 12px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--white);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 12%);
+}
+
+#samples[hidden] {
+  display: none;
+}
+
+#samples p {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+#samples button {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: none;
+  font-weight: 400;
+  color: var(--text);
+  text-align: left;
+}
+
+#samples button:hover:enabled {
+  border-color: var(--primary);
+  background: var(--primary-light);
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--white);
+  font: inherit;
+}
+
+/* Checkboxes keep their own small size */
+input[type="checkbox"] {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  accent-color: var(--teal);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--primary);
+  outline: 2px solid rgb(21 117 204 / 15%);
+}
+
+footer {
+  padding: 12px 0 16px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* "How I found this" */
+details {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+summary {
+  color: var(--primary);
+  cursor: pointer;
+}
+
+details p {
+  margin: 10px 0 6px;
+}
+
+pre {
+  margin: 0;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--background);
+  color: var(--text);
+  font-size: 13px;
+  white-space: pre-wrap;
+}
+
+.table-box {
+  max-height: 240px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--text);
+  font-size: 13px;
+  overflow-wrap: normal;
+}
+
+th,
+td {
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+th {
+  position: sticky;
+  top: 0;
+  background: var(--primary-light);
+}
+
+/* Card with proposed facts */
+.card {
+  margin-top: 12px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--background);
+}
+
+.card p {
+  margin: 10px 0 0;
+}
+
+.status {
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--border);
+  font-size: 12px;
+}
+
+.status.new {
+  background: var(--gradient);
+  color: var(--white);
+}
+
+.buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* Progress: the steps of the agent, while it works and folded up under the answer */
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.steps li {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  padding: 2px 0;
+}
+
+.steps li.running {
+  color: var(--text);
+}
+
+.steps .icon {
+  flex: 0 0 14px;
+  text-align: center;
+}
+
+.steps .finished .icon::before {
+  content: "✓";
+  color: var(--primary);
+}
+
+.steps .failed .icon::before {
+  content: "✗";
+  color: var(--red);
+}
+
+/* A small turning circle */
+.steps .running .icon::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--border);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .steps .running .icon::before {
+    animation-duration: 3s;
+  }
+}
+
+.steps .time {
+  margin-left: auto;
+  padding-left: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.steps-summary .steps {
+  margin-top: 8px;
+}
+
+/* The graph picture */
+button.small {
+  padding: 6px 12px;
+  font-size: 14px;
+}
+
+.graph-area {
+  margin-top: 12px;
+}
+
+.bubble.wide {
+  width: 85%;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.graph-panel {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  white-space: normal;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.chip {
+  padding: 2px 10px;
+  border-radius: 10px;
+  color: var(--white);
+  font-size: 12px;
+}
+
+.answer-key {
+  padding: 2px 10px;
+  border: 2px solid var(--navy);
+  border-radius: 10px;
+  color: var(--navy);
+  font-size: 12px;
+}
+
+.graph-stage {
+  position: relative;
+}
+
+/* The +, − and fit buttons, in the top right corner of the picture */
+.zoom-buttons {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.zoom-buttons button {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-weight: 400;
+  border-color: var(--border);
+  background: var(--white);
+  color: var(--text);
+  font-size: 18px;
+  line-height: 1;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 10%);
+}
+
+.zoom-buttons button:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.graph-canvas {
+  height: 420px;
+  background: var(--background);
+}
+
+.graph-info {
+  padding: 8px 10px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.graph-info:empty {
+  display: none; /* until something is clicked */
+}
+
+/* The card over a circle or an arrow. vis-network puts it in a div.vis-tooltip of its own,
+   inside the picture, with its own beige style: ".graph-canvas" makes this rule win. */
+.graph-canvas div.vis-tooltip {
+  max-width: 360px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--white);
+  box-shadow: 0 8px 24px rgb(0 62 80 / 14%);
+  color: var(--text);
+  font: 13px/1.4 Inter, Hind, system-ui, sans-serif;
+  white-space: normal;
+}
+
+.hover-card strong {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--navy);
+}
+
+.hover-card table {
+  width: auto;
+  font-size: 13px;
+}
+
+.hover-card table + table {
+  margin-top: 6px;
+  border-top: 1px solid var(--border);
+}
+
+.hover-card th,
+.hover-card td {
+  padding: 2px 12px 2px 0;
+  border: none;
+  vertical-align: top;
+}
+
+.hover-card th {
+  position: static;
+  background: none;
+  color: var(--muted);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.hover-card p {
+  margin: 4px 0 0;
+}
+
+.graph-info strong {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--text);
+}
+
+button.icon-button {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  place-items: center;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.side-list {
+  flex: 1;
+  min-height: 0;
+  margin: 0 -8px;
+  overflow-y: auto;
+}
+
+.side-list .empty {
+  margin: 4px 8px;
+  opacity: 0.8;
+}
+
+/* --- Pages that scroll as a whole: analytics, notifications, explorer -------------------- */
+.content.scrolls {
+  overflow-y: auto;
+}
+
+main.wide {
+  display: block;
+  max-width: 1240px;
+  padding: 24px 32px;
+}
+
+main.wide h2 {
+  margin: 0 0 12px;
+  font-size: 20px;
+}
+
+main.wide h3 {
+  margin: 20px 0 8px;
+  font-size: 15px;
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.page-header h2 {
+  flex: 1;
+  margin: 0;
+}
+
+main.wide h2.dashboard-title {
+  font-size: 24px;
+}
+
+.dashboard-title-input {
+  flex: 1;
+  max-width: 420px;
+  padding: 6px 10px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+select,
+textarea {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--text);
+  font: inherit;
+}
+
+textarea {
+  width: 100%;
+  resize: vertical;
+}
+
+/* --- The filter form --------------------------------------------------------------------- */
+/* The filters in rows: "Who", "Where", "Health", ... on the left, the filter buttons on the right */
+.filter-form {
+  display: grid;
+}
+
+.filter-row {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 12px;
+  align-items: start;
+  padding: 10px 0;
+  border-top: 1px solid #eef3f1;
+}
+
+.filter-row:first-child {
+  padding-top: 0;
+  border-top: none;
+}
+
+.filter-row-label {
+  padding-top: 7px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.filter-row-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.picker {
+  position: relative;
+  margin: 0;
+  color: var(--text);
+}
+
+.picker summary {
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--white);
+  color: var(--text);
+  font-size: 14px;
+  list-style: none;
+}
+
+.picker summary::-webkit-details-marker {
+  display: none;
+}
+
+.picker.active summary {
+  border-color: var(--teal);
+  background: var(--primary-light);
+  color: var(--navy);
+  font-weight: 600;
+}
+
+/* The open list floats over the page */
+.picker .choices {
+  position: absolute;
+  z-index: 20;
+  display: grid;
+  gap: 2px;
+  min-width: 240px;
+  max-height: 300px;
+  margin-top: 4px;
+  padding: 8px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--white);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 12%);
+}
+
+.choice {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 2px 4px;
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.choice[hidden] {
+  display: none;
+}
+
+.choices.users {
+  width: 320px;
+}
+
+/* "Select all" and "Clear" at the top of a filter list: small text links, not pills */
+.choice-actions {
+  display: flex;
+  gap: 14px;
+  padding: 2px 4px 6px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 4px;
+}
+
+button.link-button {
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+button.link-button:hover {
+  text-decoration: underline;
+  filter: none;
+}
+
+.choices .search {
+  margin-bottom: 4px;
+  padding: 6px 8px;
+  font-size: 14px;
+}
+
+.range {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 2px 10px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--white);
+  font-size: 14px;
+}
+
+.small-input {
+  flex: none;
+  width: 72px;
+  padding: 4px 6px;
+  font-size: 14px;
+}
+
+.range input[type="date"] {
+  width: 140px;
+}
+
+/* "252 users match" and "Clear filters": in a card's header, or under the form */
+.filter-status {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.step-head .filter-status {
+  margin-top: 0;
+}
+
+.match-count {
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: var(--primary-light);
+  color: var(--navy);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* --- Steps: numbered cards, e.g. "(1) Who gets the message" ------------------------------ */
+.step-card {
+  margin-bottom: 16px;
+  padding: 20px 24px;
+  border: 1px solid #e3ece9;
+  border-radius: 16px;
+  background: var(--white);
+  box-shadow: 0 1px 3px rgb(0 62 80 / 6%);
+}
+
+.step-head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+main.wide .step-head h3 {
+  flex: 1;
+  margin: 0;
+  font-size: 17px;
+}
+
+.step-number {
+  display: grid;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--gradient);
+  color: var(--white);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* Form fields with their label above them */
+.fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 14px;
+}
+
+.field {
+  display: grid;
+  flex: 1 1 220px;
+  gap: 6px;
+}
+
+.field > span {
+  color: var(--navy);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.step-body > .field {
+  width: 100%;
+}
+
+.draw-controls {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin-top: 16px;
+}
+
+.labelled {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 14px;
+}
+
+.explore-result {
+  margin-top: 16px;
+}
+
+.explore-result .graph-canvas {
+  height: 680px; /* the explorer draws many users: give them room */
+}
+
+.show-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* What to draw: each choice is a pill, like the filters */
+.show-choices .choice {
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--white);
+}
+
+.show-choices .choice:has(input:checked) {
+  border-color: var(--teal);
+  background: var(--primary-light);
+  color: var(--navy);
+  font-weight: 600;
+}
+
+/* --- Dashboards -------------------------------------------------------------------------- */
+/* Always 2 columns. "dense" fills an empty spot with a later chart that fits in it,
+   e.g. a half-width chart next to a half-width chart that came before a full-width one. */
+.chart-grid {
+  display: grid;
+  grid-auto-flow: row dense;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.chart-card {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--white);
+}
+
+.chart-card.wide {
+  grid-column: 1 / -1; /* full width: both columns */
+}
+
+/* The title and the buttons start at the same height (their top edges line up) */
+.card-head {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+/* "main.wide" makes this beat the page's general h3 margin, so the title lines up with the buttons */
+main.wide .card-head h3 {
+  flex: 1;
+  margin: 0;
+  line-height: 1.25;
+  font-size: 16px;
+}
+
+.filter-summary {
+  margin: 4px 0 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.chart-canvas {
+  position: relative;
+  height: 300px;
+}
+
+.number-tile {
+  padding-top: 24px;
+  color: var(--navy);
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.center {
+  text-align: center;
+}
+
+.table-box.tall {
+  max-height: 460px;
+}
+
+/* A chart card in full screen (see maximize() in analytics.js): it covers the window, and the
+   chart takes all the height that is left. */
+.chart-card.maximized {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 32px 40px;
+  overflow-y: auto;
+  border-radius: 0;
+}
+
+.chart-card.maximized .card-head h3 {
+  font-size: 22px;
+}
+
+.chart-card.maximized .chart-body {
+  flex: 1;
+  min-height: 0;
+}
+
+/* !important: lying-down bar charts set their height on the element itself (see charts.js) */
+.chart-card.maximized .chart-canvas {
+  height: calc(100vh - 190px) !important;
+}
+
+.chart-card.maximized .table-box.tall {
+  max-height: calc(100vh - 190px);
+}
+
+.chart-card.maximized .number-tile {
+  padding-top: 18vh;
+  font-size: 120px;
+}
+
+.chart-card.maximized .data-section {
+  display: none; /* back on the dashboard, "Data and query" is there */
+}
+
+.heatmap td {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.heatmap th {
+  white-space: nowrap;
+}
+
+.heatmap tbody th {
+  position: sticky;
+  left: 0;
+  background: var(--white);
+}
+
+.data-section .table-box {
+  margin-bottom: 8px;
+}
+
+/* The chart editor: a modal window (a <dialog>) over the dashboard.
+   Settings and filters on the left (they scroll), the chart on the right. */
+.editor-dialog {
+  width: min(1320px, 96vw);
+  height: min(860px, 92vh);
+  padding: 0;
+  overflow: hidden;
+  border: none;
+  border-radius: 16px;
+  box-shadow: 0 24px 64px rgb(0 62 80 / 25%);
+}
+
+.editor-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.editor-dialog::backdrop {
+  background: rgb(0 30 40 / 45%);
+}
+
+.dialog-head,
+.dialog-foot {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 16px 24px;
+}
+
+.dialog-head {
+  border-bottom: 1px solid var(--border);
+}
+
+.dialog-head h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 20px;
+}
+
+.dialog-foot {
+  justify-content: flex-end;
+  border-top: 1px solid var(--border);
+}
+
+button.close-button {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+button.close-button:hover {
+  background: var(--mint);
+  color: var(--navy);
+  filter: none;
+}
+
+.dialog-body {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(420px, 5fr) 7fr;
+  min-height: 0;
+}
+
+.dialog-left {
+  padding: 4px 24px 24px;
+  overflow-y: auto;
+  border-right: 1px solid var(--border);
+}
+
+.dialog-left h3 {
+  margin: 18px 0 10px;
+  color: var(--navy);
+  font-size: 15px;
+}
+
+.dialog-right {
+  min-width: 0;
+  padding: 24px;
+  overflow: auto;
+  background: var(--background);
+}
+
+.dialog-right .chart-body {
+  padding: 16px;
+  border: 1px solid #e3ece9;
+  border-radius: 12px;
+  background: var(--white);
+}
+
+.dialog-right .chart-canvas {
+  height: calc(min(860px, 92vh) - 230px);
+}
+
+/* The chart settings, two to a row, with labels above */
+.editor-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 14px;
+}
+
+.editor-fields .field:first-child {
+  grid-column: 1 / -1; /* the title gets the whole row */
+}
+
+.editor-fields select,
+.editor-fields input:not([type="checkbox"]) {
+  width: 100%;
+  min-width: 0;
+}
+
+/* In the narrow left column, the filter row labels go above their filters */
+.dialog-left .filter-row {
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
+
+.dialog-left .filter-row-label {
+  padding-top: 0;
+}
+
+/* --- Notifications ----------------------------------------------------------------------- */
+.instruction {
+  margin-bottom: 4px;
+}
+
+.notification-result {
+  margin-top: 16px;
+}
+
+.notification-result progress {
+  width: 100%;
+  accent-color: var(--primary);
+}
+
+.message-card .message {
+  color: var(--text);
+  font-size: 16px;
+  white-space: pre-line;
+}
+
+.small-text {
+  font-size: 12px;
+}
+
+/* Phones: sidebar on top */
+@media (max-width: 720px) {
+  main.wide {
+    padding: 16px;
+  }
+  .filter-row {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .step-head {
+    flex-wrap: wrap;
+  }
+  .chart-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .app-bar {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 10px 16px;
+  }
+  .modes {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .app {
+    flex-direction: column;
+  }
+  aside {
+    flex: none;
+    max-height: 30vh;
+    padding: 12px 16px;
+    border-right: none;
+    border-bottom: 1px solid #dcefe8;
+  }
+  .content {
+    min-height: 0;
+  }
+  .topbar {
+    padding: 12px 16px 0;
+  }
+  main {
+    margin: 0;
+    padding: 0 16px;
+  }
+}
